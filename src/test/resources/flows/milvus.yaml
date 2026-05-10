@@ -1,0 +1,10 @@
+id: milvus
+namespace: io.kestra.templates
+
+tasks:
+- id: create_collection
+  type: io.kestra.plugin.milvus.CreateCollection
+  collectionName: "hello_world"
+  dimension: 128
+  clusterEndpoint: "http://localhost:19530"
+  token: "root:Milvus"
