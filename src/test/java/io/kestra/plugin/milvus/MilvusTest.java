@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * parameters to your task and test the returning behaviour easily.
  */
 @KestraTest
-class ExampleTest {
+class MilvusTest {
     @Inject
     private RunContextFactory runContextFactory;
 
