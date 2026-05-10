@@ -35,7 +35,7 @@ import java.util.List;
 @Plugin(
     examples = {
         @io.kestra.core.models.annotations.Example(
-            title = "Replace a string value",
+            title = "Create a collection",
             full = true,
             code = """
                 id: create_milvus_collection
@@ -155,7 +155,6 @@ public class CreateCollection extends AbstractMilvusTask implements RunnableTask
                 .description(field)
                 .build());
         }
-
 
         try {
             client.createCollection(CreateCollectionReq.builder()

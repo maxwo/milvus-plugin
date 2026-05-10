@@ -4,12 +4,21 @@ namespace: io.kestra.templates
 tasks:
 - id: create_collection
   type: io.kestra.plugin.milvus.CreateCollection
+  clusterEndpoint: "http://localhost:19530"
+  token: "root:Milvus"
   collectionName: "hello_world"
   primaryKey: "id"
   vectors:
     - my_embedding
   fields:
     - my_text_field
-  dimension: 128
+  dimension: 8
+
+- id: insert_first_entity
+  type: io.kestra.plugin.milvus.Insert
   clusterEndpoint: "http://localhost:19530"
+  collectionName: "hello_world"
   token: "root:Milvus"
+  entity:
+    my_embedding: [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]
+    my_text_field: "Lorem ipsum"
