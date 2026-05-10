@@ -41,6 +41,9 @@ dependencies {
     annotationProcessor enforcedPlatform("io.kestra:platform:$kestraVersion")
     implementation enforcedPlatform("io.kestra:platform:$kestraVersion")
 
+    // Milvus
+    implementation 'io.milvus:milvus-sdk-java:2.6.18'
+
     // lombok
     annotationProcessor "org.projectlombok:lombok"
     compileOnly "org.projectlombok:lombok"
