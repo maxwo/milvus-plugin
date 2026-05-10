@@ -7,6 +7,7 @@ import io.kestra.core.runners.RunContextFactory;
 import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -18,16 +19,19 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * parameters to your task and test the returning behaviour easily.
  */
 @KestraTest
-class MilvusTest {
+class CreateCollectionTest {
     @Inject
     private RunContextFactory runContextFactory;
 
     @Test
     void shouldCreateCollection() throws Exception {
-        RunContext runContext = runContextFactory.of(Map.of("variable", "John Doe"));
+        RunContext runContext = runContextFactory.of();
 
         CreateCollection task = CreateCollection.builder()
             .collectionName(Property.ofValue("helloWorld"))
+            .primaryKey(Property.ofValue("id"))
+            .fields(Property.ofValue(List.of("field1", "field2")))
+            .vectors(Property.ofValue(List.of("embedding")))
             .build();
 
         CreateCollection.CreateCollectionOutput runOutput = task.run(runContext);

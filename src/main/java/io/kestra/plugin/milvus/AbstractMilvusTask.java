@@ -4,12 +4,10 @@ import io.kestra.core.models.property.Property;
 import io.kestra.core.models.tasks.Task;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
 
-@SuperBuilder(toBuilder = true)
+@SuperBuilder
 @Getter
 @NoArgsConstructor
 public class AbstractMilvusTask extends Task {
@@ -31,5 +29,13 @@ public class AbstractMilvusTask extends Task {
     // See if there is another ways to handle credentials additionally to "{{ secret('POSTGRES_USERNAME') }}"
     // as stated in the documentation
     protected Property<String> token = Property.ofValue("root:Milvus");
+
+    @NotNull
+    @Schema(
+        title = "Collection Name",
+        description = "The collection name to create"
+    )
+    @Builder.Default
+    protected Property<String> collectionName = Property.ofValue("defaultCollection");
 
 }

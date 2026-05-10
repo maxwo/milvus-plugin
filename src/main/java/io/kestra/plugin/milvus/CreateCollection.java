@@ -3,20 +3,23 @@ package io.kestra.plugin.milvus;
 import io.kestra.core.models.annotations.Plugin;
 import io.kestra.core.models.property.Property;
 import io.kestra.core.models.tasks.RunnableTask;
-import io.kestra.core.models.tasks.Task;
 import io.kestra.core.runners.RunContext;
 import io.milvus.v2.client.ConnectConfig;
 import io.milvus.v2.client.MilvusClientV2;
+import io.milvus.v2.common.DataType;
+import io.milvus.v2.common.IndexParam;
 import io.milvus.v2.exception.MilvusClientException;
+import io.milvus.v2.service.collection.request.AddFieldReq;
 import io.milvus.v2.service.collection.request.CreateCollectionReq;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @SuperBuilder(toBuilder = true)
 @Getter
@@ -65,6 +68,28 @@ public class CreateCollection extends AbstractMilvusTask implements RunnableTask
     @Builder.Default
     private Property<Integer> dimension = Property.ofValue(512);
 
+    // See for a better way to create schema
+    @NotNull
+    @Schema(
+        title = "Collection Primary Key",
+        description = "Entity primary key of the collection"
+    )
+    private Property<String> primaryKey;
+
+    @NotNull
+    @Schema(
+        title = "Collection fields",
+        description = "Entity fields of the collection"
+    )
+    private Property<List<String>> fields;
+
+    @NotNull
+    @Schema(
+        title = "Collection vectors",
+        description = "Indexed vectors of the collection"
+    )
+    private Property<List<String>> vectors;
+
     @Override
     public CreateCollectionOutput run(RunContext runContext) throws Exception {
 
@@ -73,18 +98,70 @@ public class CreateCollection extends AbstractMilvusTask implements RunnableTask
         String clusterEndpoint = runContext.render(this.clusterEndpoint).as(String.class).orElseThrow();
         String token = runContext.render(this.token).as(String.class).orElseThrow();
 
+        String primaryKey = runContext.render(this.primaryKey).as(String.class).orElseThrow();
+        List<String> vectors = runContext.render(this.vectors).asList(String.class);
+        List<String> fields = runContext.render(this.fields).asList(String.class);
+
         // See if there is any way to avoid reconnecting on each execution
         // Should have some way to cache & leverage keep-alive as the connection seems to be via HTTP
         ConnectConfig connectConfig = ConnectConfig.builder()
-            .uri("http://localhost:19530")
-            .token("root:Milvus")
+            .uri(clusterEndpoint)
+            .token(token)
             .build();
 
         MilvusClientV2 client = new MilvusClientV2(connectConfig);
 
+        CreateCollectionReq.CollectionSchema schema = MilvusClientV2.CreateSchema();
+
+        List<IndexParam> indexParams = new ArrayList<>();
+
+        schema.addField(AddFieldReq.builder()
+            .fieldName(primaryKey)
+            .dataType(DataType.Int64)
+            .isPrimaryKey(true)
+            .autoID(true)
+            .build());
+
+        IndexParam indexForPrimaryKey = IndexParam.builder()
+            .fieldName(primaryKey)
+            .indexType(IndexParam.IndexType.AUTOINDEX)
+            .build();
+        indexParams.add(indexForPrimaryKey);
+
+        for (String vector : vectors) {
+            schema.addField(AddFieldReq.builder()
+                .fieldName(vector)
+                .dataType(DataType.FloatVector)
+                .dimension(dimension)
+                .build());
+
+            // make vectors indexed by default
+            IndexParam indexParamForVectorField = IndexParam.builder()
+                .fieldName(vector)
+                .indexType(IndexParam.IndexType.AUTOINDEX)
+                .metricType(IndexParam.MetricType.COSINE)
+                .build();
+
+            indexParams.add(indexParamForVectorField);
+        }
+
+        for (String field : fields) {
+            // Assuming all varchar. See how to use a proper name->type
+            schema.addField(AddFieldReq.builder()
+                .fieldName(field)
+                .dataType(DataType.VarChar)
+                .isPrimaryKey(Boolean.FALSE)
+                .autoID(Boolean.FALSE)
+                .description(field)
+                .build());
+        }
+
+
         try {
             client.createCollection(CreateCollectionReq.builder()
                 .collectionName(collectionName)
+                .collectionSchema(schema)
+                .indexParams(indexParams)
                 .dimension(dimension)
                 .build());
 

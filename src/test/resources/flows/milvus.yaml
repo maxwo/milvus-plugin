@@ -5,6 +5,11 @@ tasks:
 - id: create_collection
   type: io.kestra.plugin.milvus.CreateCollection
   collectionName: "hello_world"
+  primaryKey: "id"
+  vectors:
+    - my_embedding
+  fields:
+    - my_text_field
   dimension: 128
   clusterEndpoint: "http://localhost:19530"
   token: "root:Milvus"
