@@ -42,7 +42,7 @@ dependencies {
     implementation enforcedPlatform("io.kestra:platform:$kestraVersion")
 
     // Milvus
-    implementation 'io.milvus:milvus-sdk-java:2.6.18'
+    implementation 'io.milvus:milvus-sdk-java:3.0.5'
 
     // lombok
     annotationProcessor "org.projectlombok:lombok"
